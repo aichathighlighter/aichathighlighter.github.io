@@ -76,7 +76,7 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   }
 
   async function loop() {
-    await wait(900);
+    await wait(800); // start right after the headline has landed
     for (;;) {
       if (!visible) { await wait(500); continue; }
       allMarks.forEach((mark) => mark.classList.remove("on", "selecting"));
@@ -322,14 +322,14 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
   // Text lines follow each other quickly; the laptop starts right after the title
   // and moves a little slower, so both columns settle together.
+  // The laptop is already showing; the headline, then button and note, come out of its direction.
   [...document.querySelectorAll(".hero-copy > *")].forEach((el, i) => {
-    setTimeout(() => el.classList.add("in"), 120 + i * 80);
+    setTimeout(() => el.classList.add("in"), 60 + i * 70);
   });
-  const laptop = document.querySelector(".laptop");
-  if (laptop) setTimeout(() => laptop.classList.add("in"), 200);
+  document.querySelector(".laptop")?.classList.add("in");
 
-  const hl = document.querySelector(".hero-copy h1 .hl");
-  if (hl) setTimeout(() => hl.classList.add("in"), 520);
+  // "matters" arrives already highlighted, with the rest of the headline.
+  document.querySelector(".hero-copy h1 .hl")?.classList.add("in");
 
   const io = new IntersectionObserver((entries) => {
     for (const entry of entries) {
@@ -338,7 +338,17 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
       entry.target.classList.add("in");
     }
   }, { threshold: 0.15 });
-  document.querySelectorAll("main > section").forEach((section) => io.observe(section));
+  // Sections already on screen when the page opens just appear with it (no second animation
+  // competing with the hero). Sections further down fade up as you scroll to them.
+  document.querySelectorAll("main > section").forEach((section) => {
+    if (section.getBoundingClientRect().top < innerHeight) {
+      section.style.transition = "none";
+      section.classList.add("in");
+      requestAnimationFrame(() => requestAnimationFrame(() => { section.style.transition = ""; }));
+    } else {
+      io.observe(section);
+    }
+  });
 })();
 
 /* ---------- "+ Any other site": click the chip, the card opens, enable the site, highlight. ---------- */
@@ -511,21 +521,53 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 // Touch screens have no hover: sweep the Add to Chrome shine by itself while the button is on screen.
 // Also makes the tap "press" (:active) work in iOS Safari.
 (function touchShine() {
-  const btn = document.getElementById("chrome-link");
-  if (!btn || !matchMedia("(hover: none)").matches) return;
+  const btns = document.querySelectorAll("#chrome-link, .chrome-cta");
+  if (!btns.length || !matchMedia("(hover: none)").matches) return;
   document.addEventListener("touchstart", () => {}, { passive: true });
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  let visible = false, timer = null;
-  const sweep = () => {
-    btn.classList.add("shine");
-    setTimeout(() => btn.classList.remove("shine"), 900);
-  };
-  const schedule = (delay) => {
-    clearTimeout(timer);
-    timer = setTimeout(() => { if (visible) { sweep(); schedule(5000); } }, delay);
-  };
-  new IntersectionObserver(([e]) => {
-    visible = e.isIntersecting;
-    if (visible) schedule(1400); else clearTimeout(timer);
-  }).observe(btn);
+  btns.forEach((btn) => {
+    let visible = false, timer = null;
+    const sweep = () => {
+      btn.classList.add("shine");
+      setTimeout(() => btn.classList.remove("shine"), 900);
+    };
+    const schedule = (delay) => {
+      clearTimeout(timer);
+      timer = setTimeout(() => { if (visible) { sweep(); schedule(5000); } }, delay);
+    };
+    new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      if (visible) schedule(1400); else clearTimeout(timer);
+    }).observe(btn);
+  });
+})();
+
+// Privacy (desktop + iPad): line the lock up with the right edge of How it works card 1,
+// and the text with the left edge of card 2. The text column is one card + one gap + the lock wide,
+// so lock + text together stay centered on the page.
+(function alignPrivacy() {
+  const band = document.querySelector(".privacy-band");
+  const steps = document.querySelector(".steps");
+  if (!band || !steps) return;
+  const lock = band.querySelector(".lock");
+  const reset = () => { band.removeAttribute("style"); };
+  function fit() {
+    const cols = getComputedStyle(steps).gridTemplateColumns.split(" ").filter(Boolean);
+    if (innerWidth < 601 || cols.length !== 3) return reset();
+    const cardW = parseFloat(cols[0]);
+    const gap = parseFloat(getComputedStyle(steps).columnGap) || 0;
+    const lockW = lock.offsetWidth;
+    const textW = cardW + gap + lockW;
+    const stepsLeft = steps.getBoundingClientRect().left;
+    const parentLeft = band.parentElement.getBoundingClientRect().left;
+    band.style.maxWidth = "none";
+    band.style.width = `${cardW + gap + textW}px`;
+    band.style.margin = `0 0 0 ${stepsLeft - parentLeft}px`;
+    band.style.gridTemplateColumns = `${cardW}px ${textW}px`;
+    band.style.columnGap = `${gap}px`;
+    band.style.justifyContent = "start";
+  }
+  fit();
+  addEventListener("resize", fit);
+  document.fonts?.ready.then(fit);
 })();

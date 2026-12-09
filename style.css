@@ -146,7 +146,7 @@ h1 {
   border: 0;
 }
 
-#chrome-link {
+:is(#chrome-link, .chrome-cta) {
   background: var(--google-blue);
   color: #fff;
 }
@@ -964,14 +964,14 @@ section { padding: 56px 0; }
 .demo-bar .ext.on img { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 
 /* ---------- Add to Chrome: hover lift, glow and a single shine sweep ---------- */
-#chrome-link {
+:is(#chrome-link, .chrome-cta) {
   position: relative;
   overflow: hidden;
   isolation: isolate;
   transition: transform 220ms cubic-bezier(0.2, 0.8, 0.3, 1), box-shadow 220ms ease, background 220ms ease;
   box-shadow: 0 2px 6px rgba(26, 115, 232, 0.18);
 }
-#chrome-link::after {
+:is(#chrome-link, .chrome-cta)::after {
   content: "";
   position: absolute;
   inset: -20% auto -20% 0;
@@ -981,25 +981,25 @@ section { padding: 56px 0; }
   transform: translateX(-160%) skewX(-12deg);
   pointer-events: none;
 }
-#chrome-link:hover,
-#chrome-link:focus-visible {
+:is(#chrome-link, .chrome-cta):hover,
+:is(#chrome-link, .chrome-cta):focus-visible {
   transform: translateY(-2px);
   background: #1967d2;
   box-shadow: 0 10px 22px rgba(26, 115, 232, 0.32);
 }
-#chrome-link:hover::after,
-#chrome-link:focus-visible::after {
+:is(#chrome-link, .chrome-cta):hover::after,
+:is(#chrome-link, .chrome-cta):focus-visible::after {
   transform: translateX(330%) skewX(-12deg);
   transition: transform 750ms cubic-bezier(0.3, 0.6, 0.3, 1);
 }
-#chrome-link:active {
+:is(#chrome-link, .chrome-cta):active {
   transform: translateY(0) scale(0.98);
   box-shadow: 0 3px 8px rgba(26, 115, 232, 0.25);
 }
 @media (prefers-reduced-motion: reduce) {
-  #chrome-link, #chrome-link::after { transition: none; }
-  #chrome-link:hover { transform: none; }
-  #chrome-link::after { display: none; }
+  :is(#chrome-link, .chrome-cta), :is(#chrome-link, .chrome-cta)::after { transition: none; }
+  :is(#chrome-link, .chrome-cta):hover { transform: none; }
+  :is(#chrome-link, .chrome-cta)::after { display: none; }
 }
 
 /* ================= Entrance animations (only when motion is allowed) ================= */
@@ -1282,9 +1282,9 @@ html:not(.js) .site-demo mark[data-color="yellow"] { background: color-mix(in sr
 /* Touch screens (iPad, phones): no hover, so the shine sweeps by itself now and then.
    Hover lift is turned off there so it can't get "stuck" after a tap. */
 @media (hover: none) {
-  #chrome-link:hover { transform: none; background: var(--google-blue); box-shadow: 0 2px 6px rgba(26, 115, 232, 0.18); }
-  #chrome-link:hover::after { transform: translateX(-160%) skewX(-12deg); transition: none; }
-  #chrome-link.shine::after {
+  :is(#chrome-link, .chrome-cta):hover { transform: none; background: var(--google-blue); box-shadow: 0 2px 6px rgba(26, 115, 232, 0.18); }
+  :is(#chrome-link, .chrome-cta):hover::after { transform: translateX(-160%) skewX(-12deg); transition: none; }
+  :is(#chrome-link, .chrome-cta).shine::after {
     transform: translateX(330%) skewX(-12deg);
     transition: transform 750ms cubic-bezier(0.3, 0.6, 0.3, 1);
   }
@@ -1317,3 +1317,66 @@ html:not(.js) .site-demo mark[data-color="yellow"] { background: color-mix(in sr
   .site-header .nav a { padding: 11px 12px; border-radius: 8px; }
   .site-header .nav a:active, .site-header .nav a:hover { background: var(--bg-deep); }
 }
+
+/* Repeat Add to Chrome after How it works and after Pricing */
+.cta-again { margin-top: 44px; text-align: center; }
+.cta-again .chrome-cta { white-space: nowrap; }
+.cta-again .cta-note { margin: 12px 0 0; }
+@media (max-width: 600px) {
+  .cta-again { margin-top: 36px; }
+  .cta-again .cta-note { margin: 12px auto 0; max-width: 300px; text-align: center; }
+}
+
+/* Privacy (desktop + iPad): no card. A large lock tile on the left, text left-aligned on the right. */
+@media (min-width: 601px) {
+  .privacy-band {
+    background: none;
+    border: 0;
+    box-shadow: none;
+    max-width: 760px;
+    padding: 8px 0;
+    grid-template-columns: auto minmax(0, 540px);
+    justify-content: center;
+    justify-items: start;
+    align-items: center;
+    column-gap: 36px;
+    text-align: left;
+  }
+  .privacy-band .lock { width: 112px; height: 112px; border-radius: 26px; }
+  .privacy-band .lock svg { width: 52px; height: 52px; }
+  .privacy-band .section-title { margin: 0 0 10px; text-align: left; }
+  .privacy-band p { font-size: 0.95rem; }
+  .privacy-band p:first-of-type { white-space: normal; }
+}
+@media (min-width: 601px) {
+  .privacy-band .lock { width: 128px; height: 128px; border-radius: 28px; justify-self: end; }
+  .privacy-band .lock svg { width: 58px; height: 58px; }
+}
+
+/* Never scroll sideways (e.g. the laptop base hangs 6px past the edge on iPad landscape) */
+html, body { overflow-x: clip; }
+
+/* Privacy (phones): no card either; the lock grows to anchor the section */
+@media (max-width: 600px) {
+  .privacy-band { background: none; border: 0; box-shadow: none; padding: 8px 0; }
+  .privacy-band .lock { width: 80px; height: 80px; border-radius: 20px; }
+  .privacy-band .lock svg { width: 38px; height: 38px; }
+}
+@media (max-width: 600px) {
+  .privacy-band { padding: 8px 24px; }
+  .privacy-band .section-title { text-wrap: balance; }
+}
+
+/* Hero entrance v2: the laptop is there from the start; the headline, button and note
+   come out of the laptop's direction (from the right on wide screens, from below when stacked). */
+.motion .laptop { opacity: 1; transform: none; transition: none; }
+.motion .hero-copy > * {
+  transform: translateY(20px);
+  transition: opacity 420ms ease-out, transform 480ms cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+@media (min-width: 901px) {
+  .motion .hero-copy > * { transform: translateX(40px); }
+}
+.motion .hero-copy > .in { opacity: 1; transform: none; }
+/* "matters" comes in already highlighted, with the headline (no separate sweep) */
+.motion .hero-copy h1 .hl { transition: none; background-size: 100% 100%; }
