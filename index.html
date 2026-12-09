@@ -8,6 +8,11 @@
     <meta name="description" content="Highlight the important parts of your AI chats in ChatGPT, Claude, Gemini, Perplexity, and more. Highlights stay on your computer." />
     <link rel="icon" href="favicon.png" />
     <link rel="stylesheet" href="style.css" />
+    <script>
+      // Set before the page draws, so entrance animations start hidden instead of flashing.
+      document.documentElement.classList.add("js");
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("motion");
+    </script>
   </head>
   <body>
     <div class="wrap">
@@ -16,7 +21,8 @@
           <img src="icon.png" alt="" width="30" height="30" />
           AI Chat Highlighter
         </a>
-        <nav class="nav" aria-label="Sections">
+        <button class="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-nav"><span></span><span></span><span></span></button>
+        <nav class="nav" id="site-nav" aria-label="Sections">
           <a href="#how">How it works</a>
           <a href="#pricing">Pricing</a>
           <a href="privacy.html">Privacy</a>
@@ -25,96 +31,125 @@
 
       <main>
         <div class="hero">
-          <div>
-            <h1>Highlight what <span class="hl">matters</span> in your AI chats.</h1>
-            <p class="lede">
-              Long AI answers bury the good parts. Select a passage, pick a color, and it stays highlighted
-              every time you come back to that chat.
-            </p>
-            <ul class="ticks hero-ticks">
-              <li>No clutter on the page</li>
-              <li>Your highlights stay on your computer</li>
-            </ul>
+          <div class="hero-copy">
+            <h1>Highlight what<br class="br-wide" /> <span class="hl">matters</span><br class="br-phone" /> in<br class="br-wide" /> your AI chats.</h1>
             <div class="cta-row">
               <a class="btn" id="chrome-link" href="https://chromewebstore.google.com/detail/ai-chat-highlighter/mikfhbkioeohnhbedfloiieadnhpblan" target="_blank" rel="noopener">Add to Chrome · it’s free</a>
             </div>
+            <p class="cta-note"><span class="note-wide">* Works in your browser, not in the apps</span><span class="note-phone">* Install it on your computer.<br />This extension doesn’t work on phones.</span></p>
           </div>
 
-          <div class="demo" aria-hidden="true">
-            <div class="demo-bar"><span></span><span></span><span></span></div>
-            <p class="bubble user">How should I prepare for a product manager interview?</p>
-            <div class="bubble ai">
-              <p>Start with the company. <mark style="--c: var(--yellow)">Read about their recent product launches</mark> and who their customers are.</p>
-              <p>Next, <mark style="--c: var(--blue)">prepare two or three stories that show leadership</mark>, told with the STAR method.</p>
-              <p>Finally, <mark style="--c: var(--green)">ask what success looks like in the first 90 days</mark>.</p>
+          <div class="laptop">
+            <div class="laptop-screen">
+              <div class="demo" id="hero-demo">
+                <div class="demo-bar" aria-hidden="true"><span></span><span></span><span></span><i class="demo-url"></i><b class="ext"><svg viewBox="0 0 24 24" width="13" height="13"><path fill="currentColor" d="M20.5 11H19V7c0-1.1-.9-2-2-2h-4V3.5C13 2.12 11.88 1 10.5 1S8 2.12 8 3.5V5H4c-1.1 0-2 .9-2 2v3.8h1.5c1.49 0 2.7 1.21 2.7 2.7s-1.21 2.7-2.7 2.7H2V20c0 1.1.9 2 2 2h3.8v-1.5c0-1.49 1.21-2.7 2.7-2.7s2.7 1.21 2.7 2.7V22H17c1.1 0 2-.9 2-2v-4h1.5c1.38 0 2.5-1.12 2.5-2.5S21.88 11 20.5 11z"/></svg><img src="icon.png" alt="" width="14" height="14" /></b></div>
+                <p class="bubble user"><span class="q-wide">Why should I use AI&nbsp;Chat&nbsp;Highlighter?</span><span class="q-phone">Why use AI Chat Highlighter?</span></p>
+                <div class="bubble ai ai-full">
+                  <p>Great question! There are many reasons, but here are the big ones:</p>
+                  <ul class="ai-points">
+                    <li><strong>Long AI answers bury the good parts.</strong> With AI Chat Highlighter, you can <mark data-color="yellow">select the text you like most and highlight it in your chosen&nbsp;color</mark>.</li>
+                    <li><strong>Cut through the clutter.</strong> <mark data-color="purple">Your highlights stay every time you come back to that chat</mark>, so you can find the important points right away.</li>
+                    <li><strong>Your highlights stay yours.</strong> <mark data-color="green">They’re saved only on your computer. We never see&nbsp;them</mark>.</li>
+                  </ul>
+                </div>
+                <div class="bubble ai ai-short">
+                  <p>Great question! Here’s why:</p>
+                  <ul class="ai-points">
+                    <li>Highlight points in <mark data-color="yellow">long AI answers</mark>.</li>
+                    <li><mark data-color="purple">Cut to key points</mark> after a refresh.</li>
+                    <li>Saved privately <mark data-color="green">on your device</mark>.</li>
+                  </ul>
+                </div>
+                <div class="chips" aria-hidden="true">
+                  <i class="none"></i>
+                  <i data-chip="purple" style="--c: var(--purple)"></i>
+                  <i data-chip="blue" style="--c: var(--blue)"></i>
+                  <i data-chip="pink" style="--c: var(--pink)"></i>
+                  <i data-chip="green" style="--c: var(--green)"></i>
+                  <i data-chip="orange" style="--c: var(--orange)"></i>
+                  <i data-chip="yellow" style="--c: var(--yellow)"></i>
+                </div>
+                <svg class="cursor" aria-hidden="true" width="18" height="22" viewBox="0 0 18 22"><path d="M1.5 1.5v16.2l4.4-4.2 2.9 6.6 2.7-1.2-2.9-6.5h6.1z" fill="#1c1917" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>
+              </div>
             </div>
-            <div class="chips">
-              <i class="none"></i>
-              <i style="--c: var(--purple)"></i>
-              <i style="--c: var(--blue)"></i>
-              <i style="--c: var(--pink)"></i>
-              <i style="--c: var(--green)"></i>
-              <i style="--c: var(--orange)"></i>
-              <i style="--c: var(--yellow)"></i>
-            </div>
+            <div class="laptop-base"></div>
           </div>
         </div>
 
-        <section class="offer" aria-labelledby="offer-title">
-          <h2 class="offer-title" id="offer-title">Free to use. Pro is <span class="hl">$5 for lifetime</span>.</h2>
-          <p class="section-lede">One payment, no subscription. Highlighting never costs anything.</p>
-        </section>
-
-        <section aria-labelledby="sites-title">
+        <section class="centered" aria-labelledby="sites-title">
           <h2 class="section-title" id="sites-title">Works where you chat</h2>
           <ul class="sites">
-            <li>ChatGPT</li>
-            <li>Claude</li>
-            <li>Gemini</li>
-            <li>Perplexity</li>
-            <li>Grok</li>
-            <li>Copilot</li>
-            <li>DeepSeek</li>
+            <li data-hl="green"><span>ChatGPT</span></li>
+            <li data-hl="orange"><span>Claude</span></li>
+            <li data-hl="blue"><span>Gemini</span></li>
+            <li data-hl="green"><span>Perplexity</span></li>
+            <li data-hl="pink"><span>Grok</span></li>
+            <li data-hl="purple"><span>Copilot</span></li>
+            <li data-hl="blue"><span>DeepSeek</span></li>
           </ul>
-          <p class="fine">You can also turn it on for any other site from the extension’s menu.</p>
+          <p class="any-q">Want to use it on another site?</p>
+          <p class="sr-only">Open the extension on that page and click Enable highlighting on this site.</p>
+          <div class="any-site">
+            <span class="any-chip">+ Any other site</span>
+            <div class="site-demo" id="site-demo" aria-hidden="true">
+              <div class="demo-bar"><span></span><span></span><span></span><i class="demo-url"></i><b class="ext"><svg viewBox="0 0 24 24" width="13" height="13"><path fill="currentColor" d="M20.5 11H19V7c0-1.1-.9-2-2-2h-4V3.5C13 2.12 11.88 1 10.5 1S8 2.12 8 3.5V5H4c-1.1 0-2 .9-2 2v3.8h1.5c1.49 0 2.7 1.21 2.7 2.7s-1.21 2.7-2.7 2.7H2V20c0 1.1.9 2 2 2h3.8v-1.5c0-1.49 1.21-2.7 2.7-2.7s2.7 1.21 2.7 2.7V22H17c1.1 0 2-.9 2-2v-4h1.5c1.38 0 2.5-1.12 2.5-2.5S21.88 11 20.5 11z"/></svg><img src="icon.png" alt="" width="14" height="14" /></b></div>
+              <div class="sd-page">
+                <i class="sd-line sd-title"></i>
+                <p>Open the extension on this page and click <mark data-color="yellow"><strong>Enable highlighting on this site</strong></mark>.</p>
+                <i class="sd-line" style="width: 92%"></i>
+                <i class="sd-line" style="width: 78%"></i>
+              </div>
+              <div class="sd-popup">
+                <div class="sd-pop-head"><img src="icon.png" alt="" width="22" height="22" /><b>AI Chat Highlighter</b></div>
+                <p>This tab isn’t in the default AI chat list. Enable it to highlight here too.</p>
+                <span class="sd-enable">Enable highlighting on this site</span>
+                <span class="sd-done">✓ Highlighting is on for this site</span>
+              </div>
+            </div>
+            <svg class="cursor" aria-hidden="true" width="18" height="22" viewBox="0 0 18 22"><path d="M1.5 1.5v16.2l4.4-4.2 2.9 6.6 2.7-1.2-2.9-6.5h6.1z" fill="#1c1917" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>
+          </div>
         </section>
 
-        <section id="how" aria-labelledby="how-title">
+        <section id="how" class="centered" aria-labelledby="how-title">
           <h2 class="section-title" id="how-title">How it works</h2>
           <p class="section-lede">Nothing floats on the page until you select text.</p>
-          <ol class="steps">
+          <ol class="steps" id="steps">
             <li class="card">
-              <h3><span class="hl">Select text</span></h3>
-              <p>Drag over any part of an AI answer. A small row of colors appears next to it.</p>
+              <h3><span class="sel-text">Select text</span></h3>
+              <svg class="step-cursor" aria-hidden="true" width="16" height="20" viewBox="0 0 18 22"><path d="M1.5 1.5v16.2l4.4-4.2 2.9 6.6 2.7-1.2-2.9-6.5h6.1z" fill="#1c1917" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>
+              <p>Drag over any part of an AI answer. A small row of color chips appears next to it.</p>
             </li>
             <li class="card">
               <div class="step-head">
                 <h3>Pick a color</h3>
                 <span class="mini-chips" aria-hidden="true">
                   <i class="none"></i>
-                  <i style="--c: var(--purple)"></i>
-                  <i style="--c: var(--blue)"></i>
-                  <i style="--c: var(--pink)"></i>
-                  <i style="--c: var(--green)"></i>
-                  <i style="--c: var(--orange)"></i>
-                  <i style="--c: var(--yellow)"></i>
+                  <i data-chip="purple" style="--c: var(--purple)"></i>
+                  <i data-chip="blue" style="--c: var(--blue)"></i>
+                  <i data-chip="pink" style="--c: var(--pink)"></i>
+                  <i data-chip="green" style="--c: var(--green)"></i>
+                  <i data-chip="orange" style="--c: var(--orange)"></i>
+                  <i data-chip="yellow" style="--c: var(--yellow)"></i>
                 </span>
               </div>
-              <p>Click a color, press <kbd>Alt</kbd>+<kbd>H</kbd>, or right-click. Click a new color to change it, or the slashed chip to clear it.</p>
+              <svg class="step-cursor" aria-hidden="true" width="16" height="20" viewBox="0 0 18 22"><path d="M1.5 1.5v16.2l4.4-4.2 2.9 6.6 2.7-1.2-2.9-6.5h6.1z" fill="#1c1917" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>
+              <p>Click a color, press <kbd>Alt</kbd>+<kbd>H</kbd> (<kbd>Option</kbd>+<kbd>H</kbd> on Mac), or right-click. Click a new color to change it, or the slashed chip to clear it.</p>
             </li>
             <li class="card">
               <div class="step-head">
                 <h3>Come back anytime</h3>
                 <svg class="step-icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
               </div>
-              <p>Reopen that chat and your highlights are still there, even after you restart your computer.</p>
+              <p>Reopen that chat and your highlights are <mark class="back">still there</mark>, even after you restart your computer.</p>
+              <svg class="step-cursor" aria-hidden="true" width="16" height="20" viewBox="0 0 18 22"><path d="M1.5 1.5v16.2l4.4-4.2 2.9 6.6 2.7-1.2-2.9-6.5h6.1z" fill="#1c1917" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>
             </li>
           </ol>
         </section>
 
-        <section id="pricing" aria-labelledby="pricing-title">
-          <h2 class="section-title" id="pricing-title">Pricing</h2>
-          <p class="section-lede">Highlighting is free. Pro is a single payment, with no subscription.</p>
+        <section id="pricing" class="centered" aria-labelledby="pricing-title">
+          <p class="eyebrow-label">Pricing</p>
+          <h2 class="section-title price-title" id="pricing-title">Free to use. Pro is <span class="hl hl-purple">$5 for lifetime</span>.</h2>
+          <p class="section-lede">One payment, no subscription.</p>
           <div class="plans">
             <div class="card plan">
               <h3>Free</h3>
@@ -130,30 +165,36 @@
               <h3>Lifetime Pro</h3>
               <p class="price">$5 <small>one-time</small></p>
               <ul class="ticks">
-                <li class="dot"><strong>All Free features are included</strong></li>
+                <li><strong>All Free features are included</strong></li>
                 <li>Every highlight in one place, organized by chat</li>
-                <li>Color-coded AI summaries for each chat, made by Chrome’s built-in AI on your computer (on supported computers; others get a key-points list)</li>
+                <li>A short AI summary of each color, on supported computers</li>
                 <li>Copy highlights or summaries into your notes</li>
                 <li>Pay once, use it for the life of the product</li>
               </ul>
             </div>
+            <details class="pay-note">
+              <summary>
+                <img src="powered-by-stripe.svg" alt="Powered by Stripe" width="120" height="27" />
+                <span>Learn more</span>
+              </summary>
+              <p class="fine">
+                Secure checkout. We never see your card number.
+                <strong>All sales are final</strong>, except where the law requires otherwise.
+                If Pro isn’t working as described, <a href="mailto:aichathighlighter@gmail.com?subject=AI%20Chat%20Highlighter%20Pro">contact us</a> and we’ll help.
+              </p>
+            </details>
           </div>
-          <p class="fine">
-            Payments are handled securely by Stripe. We never see your card number.
-            <strong>All sales are final</strong>, except where the law requires otherwise.
-            If Pro isn’t working as described, email <a href="mailto:aichathighlighter@gmail.com">aichathighlighter@gmail.com</a> and we’ll help.
-          </p>
         </section>
 
         <section aria-labelledby="privacy-title">
           <div class="card privacy-band">
             <div class="lock" aria-hidden="true">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path class="shackle" d="M8 11V7a4 4 0 0 1 8 0v4"/><rect x="4" y="11" width="16" height="10" rx="2"/></svg>
             </div>
             <div>
               <h2 class="section-title" id="privacy-title">Your highlights stay with you</h2>
               <p>Highlights are saved in Chrome on your own computer. They are not sent to us, and we don’t read your chats.</p>
-              <p><a href="privacy.html">Read the privacy policy</a></p>
+              <p><a class="quiet-link" href="privacy.html">Read the privacy policy</a></p>
             </div>
           </div>
         </section>
@@ -161,12 +202,15 @@
 
       <footer class="site-footer">
         <nav aria-label="Footer">
-          <a href="privacy.html">Privacy policy</a>
-          <a href="mailto:aichathighlighter@gmail.com">aichathighlighter@gmail.com</a>
+          <a href="mailto:aichathighlighter@gmail.com?subject=AI%20Chat%20Highlighter" title="aichathighlighter@gmail.com">Contact us</a>
         </nav>
-        <p>Lifetime access refers to the lifetime of the product. We reserve the right to modify or discontinue features at any time without notice. Provided as-is.</p>
-        <p>AI Chat Highlighter is not affiliated with OpenAI, Anthropic, Google, Perplexity, xAI, Microsoft, DeepSeek, or Meta.</p>
+        <details class="footer-note">
+          <summary>Lifetime access disclaimer</summary>
+          <p>Lifetime access refers to the lifetime of the product. We reserve the right to modify or discontinue features at any time without notice. Provided as-is.</p>
+        </details>
+        <p>AI Chat Highlighter is not affiliated with OpenAI, Anthropic, Google, Perplexity, xAI, Microsoft, or DeepSeek.<span class="tm-line">All trademarks and logos belong to their owners.</span></p>
       </footer>
     </div>
+    <script src="site.js" defer></script>
   </body>
 </html>

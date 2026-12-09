@@ -1,3 +1,12 @@
+/* Title font: Fraunces (SIL Open Font License, see fonts/OFL-Fraunces.txt), hosted with the site. */
+@font-face {
+  font-family: "Fraunces";
+  src: url("fonts/fraunces.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --bg: #f6f1ea;
   --bg-deep: #efe6d9;
@@ -16,7 +25,7 @@
   --google-blue: #1a73e8;
   --logo-purple: #8a4bbf;
   --tick: #1f9d55;
-  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Times New Roman", serif;
+  --serif: "Fraunces", "Iowan Old Style", Palatino, "Times New Roman", serif;
   --ui: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   color-scheme: light;
 }
@@ -88,6 +97,7 @@ a { color: inherit; }
 h1, h2, h3 {
   font-family: var(--serif);
   font-weight: 600;
+  font-variation-settings: "SOFT" 100, "WONK" 0;
   letter-spacing: -0.02em;
   line-height: 1.15;
 }
@@ -114,6 +124,12 @@ h1 {
   flex-wrap: wrap;
   align-items: center;
   gap: 12px 16px;
+}
+
+.cta-note {
+  margin: 10px 0 0;
+  font-size: 0.85rem;
+  color: var(--muted);
 }
 
 .btn {
@@ -145,35 +161,64 @@ h1 {
   color: var(--muted);
 }
 
-/* Fake chat demo */
+/* Hero: a generic laptop with a browser window showing a chat */
+
+.laptop {
+  width: 100%;
+  max-width: 560px;
+  justify-self: center;
+}
+
+.laptop-screen {
+  background: #26221f;
+  border-radius: 18px 18px 6px 6px;
+  padding: 12px 12px 14px;
+  box-shadow: var(--shadow), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+.laptop-base {
+  height: 14px;
+  margin: 0 -7%;
+  background: linear-gradient(#e4ddd3, #cfc6ba);
+  border-radius: 2px 2px 14px 14px;
+  box-shadow: 0 14px 24px rgba(28, 25, 23, 0.14);
+}
 
 .demo {
   background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  box-shadow: var(--shadow);
-  padding: 18px;
+  border-radius: 8px;
+  padding: 14px 16px 18px;
   position: relative;
+  overflow: hidden;
+  font-size: 0.9rem;
 }
 
 .demo-bar {
   display: flex;
+  align-items: center;
   gap: 6px;
-  margin-bottom: 14px;
+  margin: -2px 0 14px;
 }
 
 .demo-bar span {
-  width: 10px;
-  height: 10px;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
   background: var(--line);
 }
 
+.demo-url {
+  flex: 1;
+  height: 16px;
+  margin-left: 10px;
+  border-radius: 6px;
+  background: var(--bg);
+}
+
 .bubble {
   border-radius: 14px;
-  padding: 12px 14px;
-  font-size: 0.95rem;
-  margin: 0 0 10px;
+  padding: 10px 12px;
+  margin: 0 0 8px;
 }
 
 .bubble.user {
@@ -188,31 +233,49 @@ mark {
   color: inherit;
   border-radius: 0.15em;
   padding: 0 0.08em;
-  background: color-mix(in srgb, var(--c) 55%, transparent);
+  background: transparent;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
+  transition: background-color 220ms ease;
 }
+
+mark[data-color="yellow"].on { background: color-mix(in srgb, var(--yellow) 55%, transparent); }
+mark[data-color="blue"].on { background: color-mix(in srgb, var(--blue) 55%, transparent); }
+mark[data-color="green"].on { background: color-mix(in srgb, var(--green) 55%, transparent); }
+mark.selecting { background: #b4d5fe; transition: none; }
 
 .chips {
   position: absolute;
-  right: 22px;
-  bottom: -18px;
+  left: 0;
+  top: 0;
   display: flex;
   gap: 6px;
-  padding: 7px 9px;
+  padding: 6px 8px;
   background: #1c1917;
   border-radius: 999px;
   box-shadow: 0 10px 24px rgba(28, 25, 23, 0.28);
+  opacity: 0;
+  transform: translateY(4px) scale(0.96);
+  transition: opacity 180ms ease, transform 180ms ease;
+  pointer-events: none;
+}
+
+.chips.show {
+  opacity: 1;
+  transform: none;
 }
 
 .chips i {
   display: block;
-  width: 16px;
-  height: 16px;
+  width: 15px;
+  height: 15px;
   border-radius: 50%;
   border: 2px solid rgba(255, 255, 255, 0.9);
   background: var(--c);
+  transition: transform 120ms ease;
 }
+
+.chips i.press { transform: scale(0.8); }
 
 .chips i.none {
   background: #fff;
@@ -230,6 +293,24 @@ mark {
   background: #e53935;
   transform: rotate(-45deg);
 }
+
+.cursor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  transition: left 650ms cubic-bezier(0.4, 0, 0.2, 1), top 650ms cubic-bezier(0.4, 0, 0.2, 1), opacity 200ms ease;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.cursor.show { opacity: 1; }
+.cursor.instant { transition: opacity 200ms ease; }
+
+/* Without the script (or with reduced motion), show the finished highlights. */
+html:not(.js) mark[data-color="yellow"] { background: color-mix(in srgb, var(--yellow) 55%, transparent); }
+html:not(.js) mark[data-color="blue"] { background: color-mix(in srgb, var(--blue) 55%, transparent); }
+html:not(.js) mark[data-color="green"] { background: color-mix(in srgb, var(--green) 55%, transparent); }
 
 /* ---------- Sections ---------- */
 
@@ -468,15 +549,18 @@ kbd {
 
 .privacy-band {
   display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 18px;
-  align-items: start;
+  justify-items: center;
+  gap: 14px;
+  text-align: center;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 30px 28px;
 }
 
 .privacy-band .lock {
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
   display: grid;
   place-items: center;
   background: color-mix(in srgb, var(--green) 22%, transparent);
@@ -525,4 +609,707 @@ kbd {
   .steps, .plans { grid-template-columns: 1fr; }
   .nav { display: none; }
   .bubble.user { margin-left: 12%; }
+}
+
+/* Pricing: Stripe badge with an expandable note */
+.pay-note {
+  margin-top: 18px;
+}
+
+.pay-note summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  cursor: pointer;
+  list-style: none;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+.pay-note summary::-webkit-details-marker {
+  display: none;
+}
+
+.pay-note summary span {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.pay-note summary:hover span {
+  color: var(--ink);
+}
+
+.pay-note[open] summary span {
+  text-decoration: none;
+}
+
+.pay-note .fine {
+  margin: 10px 0 0;
+  max-width: 62ch;
+}
+
+/* ---------- How it works: arrows and step animations ---------- */
+
+.steps { gap: 44px; }
+
+.steps .card {
+  position: relative;
+  transition: transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 300ms ease;
+}
+
+.steps .card.active {
+  transform: translateY(-6px) scale(1.03);
+  box-shadow: 0 18px 40px rgba(28, 25, 23, 0.12);
+  z-index: 1;
+}
+
+/* Arrow in the gap after card 1 and card 2 */
+.steps .card:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: -34px;
+  width: 24px;
+  height: 24px;
+  transform: translateY(-50%);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b6258' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") no-repeat center / contain;
+}
+
+/* Step 1: a light-blue text selection sweeps across "Select text" */
+.sel-text {
+  background: linear-gradient(#b4d5fe, #b4d5fe) no-repeat left / 0% 100%;
+  border-radius: 2px;
+}
+
+.sel-text.selecting {
+  background-size: 100% 100%;
+  transition: background-size 700ms linear;
+}
+
+/* Step 2: chips light up one by one */
+.mini-chips i { transition: transform 160ms ease, box-shadow 160ms ease; }
+.mini-chips i.lit { transform: scale(1.25); box-shadow: 0 0 0 2px var(--card), 0 0 0 3.5px var(--ink); }
+
+/* Step 3: refresh spins, the highlight comes back */
+.step-icon.spin { animation: spin 900ms cubic-bezier(0.45, 0, 0.25, 1); transform-origin: 50% 50%; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.steps mark.back {
+  background: color-mix(in srgb, var(--yellow) 55%, transparent);
+  transition: background-color 300ms ease;
+}
+
+.steps mark.back.gone { background: transparent; }
+
+/* Small cursor that moves inside a card */
+.step-cursor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: left 600ms cubic-bezier(0.4, 0, 0.2, 1), top 600ms cubic-bezier(0.4, 0, 0.2, 1), opacity 200ms ease;
+  z-index: 2;
+}
+
+.step-cursor.show { opacity: 1; }
+
+@media (max-width: 760px) {
+  .steps { gap: 40px; }
+  .steps .card:not(:last-child)::after {
+    top: auto;
+    right: auto;
+    left: 50%;
+    bottom: -33px;
+    transform: translateX(-50%) rotate(90deg);
+  }
+}
+
+/* Pricing headline (moved from the old band under the hero) */
+.eyebrow-label {
+  margin: 0 0 8px;
+  font-size: 0.78rem;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.hl-purple {
+  white-space: nowrap;
+  background: linear-gradient(transparent 55%, color-mix(in srgb, var(--purple) 45%, transparent) 55%);
+}
+
+/* Sections after the hero: centered titles; text inside cards stays left-aligned. */
+.centered { text-align: center; }
+.centered .section-lede { margin-left: auto; margin-right: auto; }
+.centered .sites { justify-content: center; }
+.centered .card { text-align: left; }
+
+/* Stripe note sits under the Lifetime Pro card */
+.plans .pay-note {
+  grid-column: 2;
+  margin-top: 2px;
+  text-align: left;
+}
+
+@media (max-width: 760px) {
+  .plans .pay-note { grid-column: 1; }
+}
+
+/* Notebook dot grid: visible at the left and right edges, fading out toward the middle. */
+body { position: relative; }
+
+body::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(circle, rgba(40, 36, 33, 0.27) 1.45px, transparent 1.95px);
+  background-size: 23px 23px;
+  /* Soft oval fade: strongest at the edges, gently thinning toward the middle (never a hard band). */
+  -webkit-mask-image: radial-gradient(ellipse 75% 120% at 50% 50%, transparent 0%, transparent 12%, rgba(0,0,0,.18) 42%, rgba(0,0,0,.6) 70%, #000 100%);
+  mask-image: radial-gradient(ellipse 75% 120% at 50% 50%, transparent 0%, transparent 12%, rgba(0,0,0,.18) 42%, rgba(0,0,0,.6) 70%, #000 100%);
+}
+
+/* Phones: content fills the width, so keep the dots to a faint edge only. */
+@media (max-width: 760px) {
+  body::before {
+    -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,.6) 0%, transparent 12%, transparent 88%, rgba(0,0,0,.6) 100%);
+    mask-image: linear-gradient(to right, rgba(0,0,0,.6) 0%, transparent 12%, transparent 88%, rgba(0,0,0,.6) 100%);
+  }
+}
+
+/* Lock: starts open, snaps shut with a small pop when the section comes into view. */
+.lock svg { overflow: visible; }
+
+.lock .shackle {
+  transform-box: view-box;
+  transform-origin: 8px 11px;
+  transition: transform 380ms cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.js .lock:not(.locked) .shackle { transform: translateY(-3.5px) rotate(-22deg); }
+
+.lock.locked { animation: lock-pop 420ms ease-out 260ms; }
+
+@keyframes lock-pop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.18); background: color-mix(in srgb, var(--green) 38%, transparent); }
+  100% { transform: scale(1); }
+}
+
+/* Footer: lifetime disclaimer behind a link */
+.footer-note summary {
+  display: inline;
+  cursor: pointer;
+  list-style: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.footer-note summary::-webkit-details-marker { display: none; }
+.footer-note p { margin: 6px 0 0; }
+
+/* Smaller body text in cards (same size as the small notes, 0.88rem) */
+.steps p,
+.plan .ticks li,
+.privacy-band p {
+  font-size: 0.88rem;
+}
+
+.privacy-band p { color: var(--muted); }
+
+.quiet-link {
+  color: var(--muted);
+  text-underline-offset: 3px;
+}
+
+.quiet-link:hover { color: var(--ink); }
+
+/* Pricing: the purple highlight sweeps in when the section comes into view */
+.js .hl-purple {
+  background: linear-gradient(color-mix(in srgb, var(--purple) 45%, transparent), color-mix(in srgb, var(--purple) 45%, transparent)) no-repeat left bottom / 0% 45%;
+  transition: background-size 750ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.js .hl-purple.on { background-size: 100% 45%; }
+
+/* Privacy card: wider and shorter, with the body on one line on computers */
+.privacy-band {
+  max-width: 820px;
+  gap: 10px;
+  padding: 26px 32px;
+}
+
+.privacy-band .section-title { margin-bottom: 6px; }
+
+@media (min-width: 900px) {
+  .privacy-band p:first-of-type { white-space: nowrap; }
+}
+
+/* Avoid a single word alone on the last line */
+p, li { text-wrap: pretty; }
+
+/* Rounded squares instead of circles, with corners in proportion to their cards (cards use 16px) */
+.steps li::before { border-radius: 8px; }
+.ticks li::before { border-radius: 6px; }
+.privacy-band .lock { border-radius: 12px; }
+.ticks li.dot::before { border-radius: 50%; }
+
+/* Laptop base: a deeper version of the page's off-white, so it stands out from the background */
+.laptop-base {
+  background: linear-gradient(#d3c9bc, #b9ad9e);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.5) inset, 0 14px 24px rgba(28, 25, 23, 0.16);
+}
+
+/* ---------- Hero layout ----------
+   Left: title, text, bullets, button, note.
+   Right: the laptop screen spans exactly that column, top to bottom; the base hangs just below. */
+.hero {
+  padding: 56px 0 88px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 56px;
+  align-items: start;
+}
+
+.hero-copy h1 { margin: 0 0 24px; }
+.hero-copy .lede { margin: 0 0 16px; }
+
+.laptop {
+  max-width: none;
+  display: flex;
+  flex-direction: column;
+  padding-top: 8px;     /* screen top lines up with the top of the title's letters */
+}
+/* Screen height is set in site.js so its bottom lines up with the last bullet */
+.laptop-screen { display: flex; flex-direction: column; }
+.demo { flex: 1; font-size: 0.92rem; padding: 14px 18px 18px; }
+.demo .bubble.ai p { margin-bottom: 10px; line-height: 1.5; }
+
+/* Simple dark bullets instead of green ticks */
+.hero-ticks { margin: 0 0 26px; font-weight: 550; }
+.hero-ticks li { padding-left: 20px; }
+.hero-ticks li::before {
+  width: 6px;
+  height: 6px;
+  left: 4px;
+  top: 0.62em;
+  border-radius: 50%;
+  background: var(--ink);
+}
+.hero-ticks li::after { display: none; }
+
+@media (max-width: 900px) {
+  .hero { grid-template-columns: 1fr; gap: 48px; padding: 32px 0 64px; }
+  .laptop { margin-bottom: 0; padding-top: 0; }
+}
+@media (max-width: 900px) { .hero-copy h1 { text-wrap: balance; } }
+@media (max-width: 900px) { .br-wide { display: none; } }
+/* Bullets use the same grey as the body text */
+.hero-ticks { color: var(--muted); }
+.hero-ticks li::before { background: var(--muted); }
+/* Purple highlight in the hero demo (a logo color) */
+mark[data-color="purple"].on,
+html:not(.js) mark[data-color="purple"] { background: color-mix(in srgb, var(--purple) 40%, transparent); }
+.cta-row .cta-note { margin: 0; }
+
+/* ---------- Vertical rhythm ----------
+   Header → hero title: 88px. Between every section: 112px (56 + 56).
+   Last section → footer line: 96px. Phones use a tighter version of the same rhythm. */
+.hero { padding-top: 88px; padding-bottom: 56px; }
+section { padding: 56px 0; }
+.site-footer { margin-top: 40px; }
+
+@media (max-width: 900px) {
+  .hero { padding-top: 48px; padding-bottom: 40px; }
+  section { padding: 40px 0; }
+  .site-footer { margin-top: 32px; }
+}
+
+/* Browser note sits beside the button on one line */
+.cta-row { gap: 10px 16px; }
+.cta-row .cta-note { white-space: nowrap; }
+@media (max-width: 420px) { .cta-row .cta-note { white-space: normal; } }
+@media (min-width: 901px) { .cta-row { flex-wrap: nowrap; } }
+
+/* Thin divider under the header, matching the one above the footer */
+/* Mirrors the footer: its text sits 28px from its line, so the header text sits 28px above this one */
+.site-header { border-bottom: 1px solid var(--line); padding: 32px 0 32px; }
+.cta-row #chrome-link { flex: none; white-space: nowrap; }
+
+/* Hero demo: extension icon in the browser bar; it turns into our logo when clicked */
+.demo-bar .ext {
+  position: relative;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-left: 4px;
+  border-radius: 6px;
+  color: #8a817a;
+  transition: background 150ms ease;
+}
+.demo-bar .ext svg,
+.demo-bar .ext img {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  transition: opacity 250ms ease, transform 300ms cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.demo-bar .ext img { width: 14px; height: 14px; border-radius: 4px; opacity: 0; transform: translate(-50%, -50%) scale(0.4); }
+.demo-bar .ext.press { background: var(--line); }
+.demo-bar .ext.on svg { opacity: 0; transform: translate(-50%, -50%) scale(0.4); }
+.demo-bar .ext.on img { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+
+/* ---------- Add to Chrome: hover lift, glow and a single shine sweep ---------- */
+#chrome-link {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transition: transform 220ms cubic-bezier(0.2, 0.8, 0.3, 1), box-shadow 220ms ease, background 220ms ease;
+  box-shadow: 0 2px 6px rgba(26, 115, 232, 0.18);
+}
+#chrome-link::after {
+  content: "";
+  position: absolute;
+  inset: -20% auto -20% 0;
+  width: 45%;
+  z-index: -1;
+  background: linear-gradient(105deg, transparent 0%, rgba(255, 255, 255, 0.38) 50%, transparent 100%);
+  transform: translateX(-160%) skewX(-12deg);
+  pointer-events: none;
+}
+#chrome-link:hover,
+#chrome-link:focus-visible {
+  transform: translateY(-2px);
+  background: #1967d2;
+  box-shadow: 0 10px 22px rgba(26, 115, 232, 0.32);
+}
+#chrome-link:hover::after,
+#chrome-link:focus-visible::after {
+  transform: translateX(330%) skewX(-12deg);
+  transition: transform 750ms cubic-bezier(0.3, 0.6, 0.3, 1);
+}
+#chrome-link:active {
+  transform: translateY(0) scale(0.98);
+  box-shadow: 0 3px 8px rgba(26, 115, 232, 0.25);
+}
+@media (prefers-reduced-motion: reduce) {
+  #chrome-link, #chrome-link::after { transition: none; }
+  #chrome-link:hover { transform: none; }
+  #chrome-link::after { display: none; }
+}
+
+/* ================= Entrance animations (only when motion is allowed) ================= */
+
+/* Hero: copy fades up line by line, laptop rises after */
+.motion .hero-copy > *, .motion .laptop {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 600ms ease, transform 700ms cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.motion .hero-copy > .in, .motion .laptop.in { opacity: 1; transform: none; }
+.motion .laptop { transform: translateY(22px); transition-duration: 800ms, 950ms; }
+
+/* Sections fade up as they scroll in (once) */
+.motion main > section {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 700ms ease, transform 800ms cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.motion main > section.in { opacity: 1; transform: none; }
+
+/* "matters" highlight sweeps in like a highlighter stroke */
+.motion .hero-copy h1 .hl {
+  background-repeat: no-repeat;
+  background-size: 0% 100%;
+  transition: background-size 750ms cubic-bezier(0.6, 0, 0.3, 1);
+}
+.motion .hero-copy h1 .hl.in { background-size: 100% 100%; }
+
+/* ---------- Chat-site chips: soft cards; hovering one highlights its name, like the product does ---------- */
+.sites { gap: 12px; }
+.sites li {
+  padding: 11px 18px;
+  border-radius: 12px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  box-shadow: 0 1px 2px rgba(28, 25, 23, 0.04), 0 4px 12px rgba(28, 25, 23, 0.04);
+  font-size: 0.95rem;
+  font-weight: 600;
+  transition: transform 200ms cubic-bezier(0.2, 0.8, 0.3, 1), box-shadow 200ms ease;
+}
+.sites li span {
+  padding: 1px 3px;
+  margin: 0 -3px;
+  border-radius: 3px;
+  background-image: linear-gradient(var(--hl), var(--hl));
+  background-repeat: no-repeat;
+  background-size: 0% 100%;
+  transition: background-size 350ms cubic-bezier(0.6, 0, 0.3, 1);
+}
+.sites li:hover { transform: translateY(-2px); box-shadow: 0 2px 4px rgba(28, 25, 23, 0.05), 0 10px 20px rgba(28, 25, 23, 0.08); }
+.sites li:hover span { background-size: 100% 100%; }
+/* Each site's hover highlight uses the extension color closest to that site's own brand color */
+.sites li[data-hl="green"]  { --hl: color-mix(in srgb, var(--green) 40%, transparent); }
+.sites li[data-hl="orange"] { --hl: color-mix(in srgb, var(--orange) 40%, transparent); }
+.sites li[data-hl="blue"]   { --hl: color-mix(in srgb, var(--blue) 35%, transparent); }
+.sites li[data-hl="purple"] { --hl: color-mix(in srgb, var(--purple) 35%, transparent); }
+.sites li[data-hl="pink"]   { --hl: color-mix(in srgb, var(--pink) 30%, transparent); }
+@media (prefers-reduced-motion: reduce) { .sites li, .sites li span { transition: none; } }
+
+/* ---------- "+ Any other site": chip, and a card that grows out of it showing how to enable a site ---------- */
+.any-site {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  margin: 2px 0 18px;
+}
+.any-chip {
+  padding: 10px 18px;
+  border-radius: 12px;
+  border: 1px dashed color-mix(in srgb, var(--ink) 28%, transparent);
+  color: var(--muted);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.site-demo {
+  position: relative;
+  width: min(380px, 100%);
+  text-align: left;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  padding: 12px 16px 18px;
+  font-size: 0.86rem;
+  overflow: hidden;
+  transform-origin: 50% 0;
+  transition: opacity 450ms ease, transform 550ms cubic-bezier(0.2, 0.9, 0.3, 1.05);
+}
+.js .site-demo { opacity: 0; transform: translateY(-14px) scale(0.6); }
+.js .site-demo.open { opacity: 1; transform: none; }
+.site-demo .demo-bar { margin: 0 0 14px; }
+.sd-page { display: grid; gap: 9px; }
+.sd-page p { margin: 2px 0; line-height: 1.55; color: var(--ink); }
+.sd-line { display: block; height: 8px; border-radius: 4px; background: var(--bg); }
+.sd-title { width: 55%; height: 11px; background: color-mix(in srgb, var(--ink) 12%, transparent); }
+
+/* Mini version of the real extension popup */
+.sd-popup {
+  position: absolute;
+  top: 40px;
+  right: 10px;
+  width: 232px;
+  padding: 12px;
+  border-radius: 12px;
+  background: #f6f1ea;
+  border: 1px solid var(--line);
+  box-shadow: 0 16px 34px rgba(28, 25, 23, 0.18);
+  display: grid;
+  gap: 8px;
+  font-size: 0.74rem;
+  opacity: 0;
+  transform: translateY(-6px) scale(0.96);
+  transform-origin: 90% 0;
+  transition: opacity 220ms ease, transform 260ms cubic-bezier(0.2, 0.9, 0.3, 1.1);
+  pointer-events: none;
+  z-index: 1;
+}
+.sd-popup.show { opacity: 1; transform: none; }
+.sd-pop-head { display: flex; align-items: center; gap: 8px; font-family: var(--serif); font-size: 0.86rem; }
+.sd-pop-head img { border-radius: 6px; }
+.sd-popup p { margin: 0; color: var(--muted); line-height: 1.4; }
+.sd-enable, .sd-done {
+  display: block;
+  text-align: center;
+  padding: 7px 8px;
+  border-radius: 9px;
+  font-weight: 650;
+}
+.sd-enable { border: 1px solid var(--line); background: transparent; transition: background 120ms ease, transform 120ms ease; }
+.sd-enable.press { background: var(--line); transform: scale(0.97); }
+.sd-done { display: none; color: #1e7d45; background: color-mix(in srgb, var(--green) 16%, transparent); }
+.sd-popup.done .sd-enable { display: none; }
+.sd-popup.done .sd-done { display: block; }
+
+/* Without the script, or with reduced motion: show the finished state */
+html:not(.js) .site-demo mark[data-color="yellow"] { background: color-mix(in srgb, var(--yellow) 55%, transparent); }
+
+/* Any-site: question, then a clickable chip that opens the demo card */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.any-q { margin: 26px 0 12px; color: var(--muted); font-size: 0.95rem; }
+.any-site { position: relative; margin-top: 0; }
+/* A label, not a button: it only "presses" when the demo cursor clicks it */
+.any-chip { cursor: default; user-select: none; transition: background 150ms ease, transform 150ms ease; }
+.any-chip.press { transform: scale(0.96); background: var(--card); }
+.any-site > .cursor { z-index: 3; }
+.js .site-demo { transform: translateY(-18px) scale(0.5); }
+.sd-page mark { white-space: nowrap; }
+.hero-copy > .cta-note { margin: 12px 0 0; }
+/* AI-style answer: intro line, then a bulleted point */
+#hero-demo .bubble.ai p { margin: 0 0 10px; }
+#hero-demo .ai-points { margin: 0; padding-left: 1.2em; }
+#hero-demo .ai-points li::marker { color: var(--muted); }
+@media (min-width: 901px) { #hero-demo { font-size: 1rem; } }
+/* Hero: realistic 16:10 laptop screen; the short left column sits centered beside it */
+@media (min-width: 901px) {
+  .hero { align-items: center; }
+  .laptop-screen { aspect-ratio: 16 / 10; height: auto; }
+}
+#hero-demo .ai-points li + li { margin-top: 6px; }
+@media (min-width: 901px) {
+  .hero { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 48px; }
+  #hero-demo { font-size: 0.95rem; }
+}
+/* Hero laptop: realistic 3:2 screen (like a 14" MacBook), chat text at the pricing-bullet size */
+@media (min-width: 901px) {
+  .hero { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 48px; }
+  .laptop-screen { aspect-ratio: 3 / 2; }
+  #hero-demo { font-size: 0.88rem; }
+}
+@media (max-width: 900px) { #hero-demo { font-size: 0.88rem; } }
+/* Title starts level with the laptop; the button + note are pushed down by JS */
+@media (min-width: 901px) { .hero { align-items: start; } .laptop { padding-top: 0; } }
+/* iPad portrait / small tablets: keep the laptop a realistic size and 3:2 shape, centered */
+@media (min-width: 601px) and (max-width: 900px) {
+  .laptop { max-width: 560px; width: 100%; margin-left: auto; margin-right: auto; }
+  .laptop-screen { aspect-ratio: 3 / 2; }
+}
+/* Inner corners follow the laptop frame: top pieces match its 18px top corners,
+   the white screen's bottom matches its 6px bottom corners */
+#hero-demo { border-radius: 8px 8px 6px 6px; }
+#hero-demo .demo-url { border-radius: 6px; }
+#hero-demo .bubble.user { border-radius: 10px; }
+/* iPad portrait: center the hero text over the centered laptop; keep all 7 chips on one row */
+@media (min-width: 601px) and (max-width: 900px) {
+  .hero-copy { text-align: center; }
+  .hero-copy .cta-row { justify-content: center; }
+  ul.sites { gap: 10px; }
+}
+/* iPad portrait: more breathing room at the sides, balanced hero spacing,
+   and idle How it works cards a touch smaller than the one that pops */
+@media (min-width: 601px) and (max-width: 900px) {
+  .wrap { width: min(960px, calc(100% - 80px)); }
+  /* The one-line title is slightly wider than the new margins; let the hero text use it */
+  .hero-copy { margin: 0 -24px; }
+  .hero-copy .cta-row { padding-top: 12px; }
+  .steps .card:not(.active) { transform: scale(0.96); }
+}
+@media (min-width: 601px) and (max-width: 900px) { ul.sites { margin-left: -24px; margin-right: -24px; } }
+
+/* ================= Phone only (600px and below) ================= */
+.menu-btn, .br-phone { display: none; }
+.ai-short { display: none; }
+.tm-line { display: block; }
+
+@media (max-width: 600px) {
+  /* More room at the sides */
+  .wrap { width: calc(100% - 48px); }
+
+  /* Header: menu button with a drop-down of the three links */
+  .site-header { position: relative; }
+  .menu-btn {
+    display: inline-flex; flex-direction: column; justify-content: center; gap: 4px;
+    width: 40px; height: 40px; padding: 0 10px; margin-right: -10px;
+    background: none; border: 0; border-radius: 10px; cursor: pointer; color: var(--ink);
+  }
+  .menu-btn span { display: block; height: 2px; border-radius: 2px; background: currentColor; transition: transform 200ms ease, opacity 200ms ease; }
+  .menu-open .menu-btn span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+  .menu-open .menu-btn span:nth-child(2) { opacity: 0; }
+  .menu-open .menu-btn span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+  .site-header .nav {
+    display: flex; flex-direction: column; gap: 0;
+    position: absolute; right: 0; top: calc(100% - 14px); z-index: 20;
+    min-width: 180px; padding: 6px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    box-shadow: 0 12px 30px rgba(28, 25, 23, 0.12);
+    font-size: 1rem; color: var(--ink);
+    opacity: 0; transform: translateY(-6px); pointer-events: none; visibility: hidden;
+    transition: opacity 160ms ease, transform 160ms ease, visibility 0s linear 160ms;
+  }
+  .menu-open .nav { opacity: 1; transform: none; pointer-events: auto; visibility: visible; transition: opacity 160ms ease, transform 160ms ease; }
+  .site-header .nav a { padding: 11px 12px; border-radius: 8px; }
+  .site-header .nav a:active, .site-header .nav a:hover { background: var(--bg-deep); }
+
+  /* Hero: "Highlight what matters / in your AI chats.", centered button and note */
+  .br-phone { display: inline; }
+  .hero-copy h1 { font-size: min(2rem, 8vw); text-wrap: initial; }
+  .hero-copy .cta-row { justify-content: center; }
+  .hero-copy > .cta-note { text-align: center; }
+
+  /* Phone chat: shorter answer, question bubble hugs its text */
+  .ai-full { display: none; }
+  .ai-short { display: block; }
+  #hero-demo .bubble.user { width: fit-content; max-width: 82%; margin-left: auto; text-wrap: balance; }
+
+  /* Chips: smaller, ChatGPT · Claude · Gemini · Grok / Perplexity · Copilot · DeepSeek */
+  ul.sites { gap: 8px; }
+  ul.sites li { padding: 9px 12px; font-size: 0.85rem; }
+  ul.sites li:nth-child(4), ul.sites li:nth-child(6), ul.sites li:nth-child(7) { order: 1; }
+
+  /* Pricing: Stripe badge + Learn more centered under the cards */
+  .plans .pay-note { text-align: center; }
+  .plans .pay-note summary { justify-content: center; }
+
+  /* Footer: a little space before the trademark line */
+  .tm-line { margin-top: 10px; }
+}
+/* Phones can't install Chrome extensions: swap the note under the button */
+.note-phone { display: none; }
+@media (max-width: 600px) {
+  .note-wide { display: none; }
+  .note-phone { display: inline; }
+  .hero-copy > .cta-note { max-width: 300px; margin-left: auto; margin-right: auto; text-wrap: balance; }
+}
+.q-phone { display: none; }
+@media (max-width: 600px) {
+  .q-wide { display: none; }
+  .q-phone { display: inline; }
+  .hero-copy h1 { text-align: center; }
+}
+@media (max-width: 600px) {
+  /* One-line points: slightly tighter bullet indent, and each point stays on one line */
+  #hero-demo .ai-short .ai-points { padding-left: 1em; }
+  #hero-demo .ai-short .ai-points li { white-space: nowrap; }
+}
+@media (max-width: 374px) { #hero-demo .ai-short .ai-points li { white-space: normal; } }
+/* Phones (600px and below): dots show 3–4 columns at each side, fading out before the content */
+@media (max-width: 600px) {
+  body::before {
+    -webkit-mask-image: linear-gradient(to right, #000 0%, rgba(0,0,0,.6) 11%, transparent 25%, transparent 75%, rgba(0,0,0,.6) 89%, #000 100%);
+    mask-image: linear-gradient(to right, #000 0%, rgba(0,0,0,.6) 11%, transparent 25%, transparent 75%, rgba(0,0,0,.6) 89%, #000 100%);
+  }
+}
+@media (max-width: 600px) {
+  /* Less empty space under the answer, so the laptop screen is shorter */
+  #hero-demo { padding-bottom: 10px; }
+  #hero-demo .ai-short { margin-bottom: 0; padding-bottom: 6px; }
+}
+@media (max-width: 600px) {
+  /* Button + note sit midway between the title and the laptop (36px each side) */
+  .cta-row { padding-top: 12px; }
+  .hero { row-gap: 36px; }
+  /* Dots: 3–4 columns at the sides, plus a few rows fading down from the top */
+  body::before {
+    -webkit-mask-image:
+      linear-gradient(to right, #000 0%, rgba(0,0,0,.6) 11%, transparent 25%, transparent 75%, rgba(0,0,0,.6) 89%, #000 100%),
+      linear-gradient(to bottom, rgba(0,0,0,.85) 0, rgba(0,0,0,.5) 50px, rgba(0,0,0,.18) 105px, transparent 160px);
+    mask-image:
+      linear-gradient(to right, #000 0%, rgba(0,0,0,.6) 11%, transparent 25%, transparent 75%, rgba(0,0,0,.6) 89%, #000 100%),
+      linear-gradient(to bottom, rgba(0,0,0,.85) 0, rgba(0,0,0,.5) 50px, rgba(0,0,0,.18) 105px, transparent 160px);
+  }
+}
+/* Touch screens (iPad, phones): no hover, so the shine sweeps by itself now and then.
+   Hover lift is turned off there so it can't get "stuck" after a tap. */
+@media (hover: none) {
+  #chrome-link:hover { transform: none; background: var(--google-blue); box-shadow: 0 2px 6px rgba(26, 115, 232, 0.18); }
+  #chrome-link:hover::after { transform: translateX(-160%) skewX(-12deg); transition: none; }
+  #chrome-link.shine::after {
+    transform: translateX(330%) skewX(-12deg);
+    transition: transform 750ms cubic-bezier(0.3, 0.6, 0.3, 1);
+  }
 }
