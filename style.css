@@ -1210,30 +1210,6 @@ html:not(.js) .site-demo mark[data-color="yellow"] { background: color-mix(in sr
   /* More room at the sides */
   .wrap { width: calc(100% - 48px); }
 
-  /* Header: menu button with a drop-down of the three links */
-  .site-header { position: relative; }
-  .menu-btn {
-    display: inline-flex; flex-direction: column; justify-content: center; gap: 4px;
-    width: 40px; height: 40px; padding: 0 10px; margin-right: -10px;
-    background: none; border: 0; border-radius: 10px; cursor: pointer; color: var(--ink);
-  }
-  .menu-btn span { display: block; height: 2px; border-radius: 2px; background: currentColor; transition: transform 200ms ease, opacity 200ms ease; }
-  .menu-open .menu-btn span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
-  .menu-open .menu-btn span:nth-child(2) { opacity: 0; }
-  .menu-open .menu-btn span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
-  .site-header .nav {
-    display: flex; flex-direction: column; gap: 0;
-    position: absolute; right: 0; top: calc(100% - 14px); z-index: 20;
-    min-width: 180px; padding: 6px;
-    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
-    box-shadow: 0 12px 30px rgba(28, 25, 23, 0.12);
-    font-size: 1rem; color: var(--ink);
-    opacity: 0; transform: translateY(-6px); pointer-events: none; visibility: hidden;
-    transition: opacity 160ms ease, transform 160ms ease, visibility 0s linear 160ms;
-  }
-  .menu-open .nav { opacity: 1; transform: none; pointer-events: auto; visibility: visible; transition: opacity 160ms ease, transform 160ms ease; }
-  .site-header .nav a { padding: 11px 12px; border-radius: 8px; }
-  .site-header .nav a:active, .site-header .nav a:hover { background: var(--bg-deep); }
 
   /* Hero: "Highlight what matters / in your AI chats.", centered button and note */
   .br-phone { display: inline; }
@@ -1312,4 +1288,32 @@ html:not(.js) .site-demo mark[data-color="yellow"] { background: color-mix(in sr
     transform: translateX(330%) skewX(-12deg);
     transition: transform 750ms cubic-bezier(0.3, 0.6, 0.3, 1);
   }
+}
+
+/* Header menu button: phones and any width up to 760px (the inline links are hidden there) */
+@media (max-width: 760px) {
+  /* Header: menu button with a drop-down of the three links */
+  .site-header { position: relative; }
+  .menu-btn {
+    display: inline-flex; flex-direction: column; justify-content: center; gap: 4px;
+    width: 40px; height: 40px; padding: 0 10px; margin-right: -10px;
+    background: none; border: 0; border-radius: 10px; cursor: pointer; color: var(--ink);
+  }
+  .menu-btn span { display: block; height: 2px; border-radius: 2px; background: currentColor; transition: transform 200ms ease, opacity 200ms ease; }
+  .menu-open .menu-btn span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+  .menu-open .menu-btn span:nth-child(2) { opacity: 0; }
+  .menu-open .menu-btn span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+  .site-header .nav {
+    display: flex; flex-direction: column; gap: 0;
+    position: absolute; right: 0; top: calc(100% - 14px); z-index: 20;
+    min-width: 180px; padding: 6px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    box-shadow: 0 12px 30px rgba(28, 25, 23, 0.12);
+    font-size: 1rem; color: var(--ink);
+    opacity: 0; transform: translateY(-6px); pointer-events: none; visibility: hidden;
+    transition: opacity 160ms ease, transform 160ms ease, visibility 0s linear 160ms;
+  }
+  .menu-open .nav { opacity: 1; transform: none; pointer-events: auto; visibility: visible; transition: opacity 160ms ease, transform 160ms ease; }
+  .site-header .nav a { padding: 11px 12px; border-radius: 8px; }
+  .site-header .nav a:active, .site-header .nav a:hover { background: var(--bg-deep); }
 }
