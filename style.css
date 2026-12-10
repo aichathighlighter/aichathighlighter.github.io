@@ -1380,3 +1380,149 @@ html, body { overflow-x: clip; }
 .motion .hero-copy > .in { opacity: 1; transform: none; }
 /* "matters" comes in already highlighted, with the headline (no separate sweep) */
 .motion .hero-copy h1 .hl { transition: none; background-size: 100% 100%; }
+
+/* Paper texture: fine grain plus soft, uneven mottling. Each layer has matching light and dark specks, so the cream color stays the same on average. */
+body {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='d'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.41 0 0 0 0 0.31 -0.9 0 0 0 0.45'/%3E%3C/filter%3E%3Cfilter id='l'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 0.99 0 0 0 0 0.96 1.5 0 0 0 -0.75'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23d%29'/%3E%3Crect width='100%25' height='100%25' filter='url%28%23l%29'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='d'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.006' numOctaves='4' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.55 0 0 0 0 0.45 0 0 0 0 0.32 -0.35 0 0 0 0.175'/%3E%3C/filter%3E%3Cfilter id='l'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.006' numOctaves='4' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 0.99 0 0 0 0 0.95 0.6 0 0 0 -0.3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23d%29'/%3E%3Crect width='100%25' height='100%25' filter='url%28%23l%29'/%3E%3C/svg%3E"),
+    radial-gradient(1100px 380px at 8% -12%, color-mix(in srgb, var(--purple) 16%, transparent), transparent),
+    radial-gradient(900px 320px at 100% -4%, color-mix(in srgb, var(--yellow) 20%, transparent), transparent),
+    var(--bg);
+}
+
+/* Any-site: the question now sits inside the card; a short dashed line ties the chip to the card. */
+.any-site { margin-top: 24px; gap: 22px; }
+.any-chip { position: relative; }
+.any-chip::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 1px);
+  height: 21px;
+  border-left: 1px dashed color-mix(in srgb, var(--ink) 28%, transparent);
+}
+.sd-q { font-size: 0.95rem; font-weight: 700; color: var(--ink); }
+
+/* How it works: each step card gets a light browser-window bar (three dots and a thin divider). */
+.steps .card {
+  padding-top: 50px;
+  background:
+    radial-gradient(circle, var(--line) 4px, transparent 4.6px) 16px 12px / 10px 10px no-repeat,
+    radial-gradient(circle, var(--line) 4px, transparent 4.6px) 30px 12px / 10px 10px no-repeat,
+    radial-gradient(circle, var(--line) 4px, transparent 4.6px) 44px 12px / 10px 10px no-repeat,
+    linear-gradient(var(--line), var(--line)) 0 34px / 100% 1px no-repeat,
+    var(--card);
+}
+
+/* How it works: bigger step number in the top-right corner, sitting on the window bar's divider. */
+.steps .card { padding-top: 62px; }
+.steps li::before {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 36px;
+  height: 36px;
+  margin: 0;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  box-shadow: 0 0 0 4px var(--card);
+  z-index: 1;
+}
+
+/* Any-site: a short web page; the popup hangs down over its edge like a real extension popup. */
+.any-chip { font: inherit; font-size: 0.95rem; font-weight: 600; background: transparent; cursor: pointer; }
+.any-chip:hover { background: color-mix(in srgb, var(--card) 60%, transparent); }
+.site-demo { overflow: visible; padding-bottom: 16px; }
+.site-demo .demo-url {
+  font-style: normal;
+  font-size: 0.7rem;
+  line-height: 16px;
+  padding: 0 9px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.sd-page { gap: 6px; }
+.sd-page p { margin: 0; }
+.site-demo .ext { cursor: pointer; }
+.site-demo .ext.pulse { animation: ext-pulse 1.9s ease-out infinite; }
+@keyframes ext-pulse {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--purple) 55%, transparent); }
+  70%, 100% { box-shadow: 0 0 0 9px transparent; }
+}
+.sd-popup.show { pointer-events: auto; }
+.sd-enable { cursor: pointer; }
+.sd-enable:hover { background: color-mix(in srgb, var(--line) 60%, transparent); }
+.sd-chips { z-index: 2; }
+.sd-chips.show { pointer-events: auto; }
+.sd-chips i { cursor: pointer; }
+.sd-chips i:hover { transform: scale(1.15); }
+.site-demo mark.on { background: color-mix(in srgb, var(--c, var(--yellow)) 55%, transparent); }
+.site-demo.enabled .sd-page p { cursor: text; }
+.site-demo:not(.enabled) .sd-page { user-select: none; -webkit-user-select: none; }
+@media (hover: none) { .sd-page { user-select: none; -webkit-user-select: none; } }
+@media (prefers-reduced-motion: reduce) { .site-demo .ext.pulse { animation: none; } }
+.site-demo mark.selecting { background: #b4d5fe; }
+
+/* Steps: number on the left, on the divider; the window dots move to the right (Windows style). */
+.steps li::before { right: auto; left: 16px; }
+.steps .card {
+  background:
+    radial-gradient(circle, var(--line) 4px, transparent 4.6px) right 44px top 12px / 10px 10px no-repeat,
+    radial-gradient(circle, var(--line) 4px, transparent 4.6px) right 30px top 12px / 10px 10px no-repeat,
+    radial-gradient(circle, var(--line) 4px, transparent 4.6px) right 16px top 12px / 10px 10px no-repeat,
+    linear-gradient(var(--line), var(--line)) 0 34px / 100% 1px no-repeat,
+    var(--card);
+}
+
+/* Step numbers: card-colored key-style squares; the active step's number turns dark. */
+.steps li::before {
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+  transition: background 300ms ease, color 300ms ease, border-color 300ms ease;
+}
+.steps .card.active::before {
+  background: var(--ink);
+  color: var(--btn-ink);
+  border-color: var(--ink);
+}
+
+/* Step numbers, outline-only try: a clear dark outline and number; the fill just hides the bar line behind it. */
+.steps li::before {
+  background: var(--card);
+  border: 1.5px solid color-mix(in srgb, var(--ink) 55%, transparent);
+}
+.steps .card.active::before { border-color: var(--ink); }
+/* Outline only, always: the active step's number looks the same as the others (the card's lift is the cue). */
+.steps .card.active::before {
+  background: var(--card);
+  color: var(--ink);
+  border-color: color-mix(in srgb, var(--ink) 55%, transparent);
+}
+
+/* Step label lives in the window bar: small "Step 1" on the left, dots on the right. The headline leads. */
+.steps .card { padding-top: 52px; }
+.steps li::before,
+.steps .card.active::before {
+  content: "Step " counter(step);
+  position: absolute;
+  top: 9px;
+  left: 18px;
+  right: auto;
+  width: auto;
+  height: auto;
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: none;
+  color: var(--muted);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 18px;
+}

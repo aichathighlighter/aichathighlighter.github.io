@@ -351,7 +351,9 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   });
 })();
 
-/* ---------- "+ Any other site": click the chip, the card opens, enable the site, highlight. ---------- */
+/* ---------- "+ Any other site": a small page you can try. Nothing plays by itself except hints:
+   the toolbar icon pulses (switching between the puzzle icon and our logo), and once the site is
+   enabled the cursor keeps showing a selection until the visitor selects text themselves. ---------- */
 (function anySiteDemo() {
   const demo = document.getElementById("site-demo");
   if (!demo) return;
@@ -360,144 +362,197 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   const ext = demo.querySelector(".ext");
   const popup = demo.querySelector(".sd-popup");
   const enable = demo.querySelector(".sd-enable");
-  const mark = demo.querySelector("mark");
+  const page = demo.querySelector(".sd-page p");
+  const baseMark = page.querySelector("mark");
+  const chips = demo.querySelector(".sd-chips");
   const cursor = wrap.querySelector(".cursor");
 
-  if (reduceMotion) {
-    demo.classList.add("open");
+  let enabled = false;
+  let active = null; // the mark being colored right now
+  let hintRun = 0;
+
+  // Each pulse swaps the icon: puzzle piece, our logo, puzzle piece…
+  ext.addEventListener("animationiteration", () => {
+    if (ext.classList.contains("pulse")) ext.classList.toggle("on");
+  });
+
+  const showPopup = () => {
+    if (enabled) return;
+    popup.classList.add("show");
+    ext.classList.remove("pulse");
     ext.classList.add("on");
-    mark.classList.add("on");
-    return;
+  };
+  const hidePopup = () => {
+    popup.classList.remove("show");
+    if (!enabled) ext.classList.add("pulse");
+  };
+
+  // Color chips just under the end of the selection (only after the visitor selects).
+  function showChips(mark) {
+    active = mark;
+    mark.classList.add("selecting");
+    const d = demo.getBoundingClientRect();
+    const rects = mark.getClientRects();
+    const last = rects[rects.length - 1];
+    chips.classList.add("show");
+    const w = chips.offsetWidth;
+    const left = Math.max(8, Math.min(last.right - d.left - w / 2, d.width - w - 8));
+    chips.style.left = `${left}px`;
+    chips.style.top = `${last.bottom - d.top + 8}px`;
+  }
+  function hideChips() {
+    chips.classList.remove("show");
+    if (active) {
+      active.classList.remove("selecting");
+      if (active !== baseMark && !active.classList.contains("on")) unwrap(active);
+    }
+    active = null;
+  }
+  function unwrap(mark) {
+    const parent = mark.parentNode;
+    while (mark.firstChild) parent.insertBefore(mark.firstChild, mark);
+    mark.remove();
+    parent.normalize();
   }
 
-  // Leaving the section bumps the id, which stops the current run.
-  let runId = 0;
-  const STOP = Symbol("stop");
-  const pause = async (ms) => {
-    const id = runId;
-    await wait(ms);
-    if (id !== runId) throw STOP;
-  };
-
-  // Positions are relative to the wrapper, so the cursor can move from the chip into the card.
-  const origin = () => wrap.getBoundingClientRect();
-  const moveTo = (x, y, instant = false) => {
-    cursor.classList.toggle("instant", instant);
-    cursor.style.left = `${x}px`;
-    cursor.style.top = `${y}px`;
-  };
-  const pointAt = (el, dx = 0, dy = 0) => {
-    const o = origin();
-    const r = el.getBoundingClientRect();
-    moveTo(r.left - o.left + r.width / 2 - 3 + dx, r.top - o.top + r.height / 2 - 2 + dy);
-  };
-  const press = async (el, ms = 160) => {
-    el.classList.add("press");
-    await pause(ms);
-    el.classList.remove("press");
-  };
-
-  // Inside-the-card state only; the card itself stays open between loops.
-  function resetInside() {
-    ext.classList.remove("on", "press");
-    popup.classList.remove("show", "done");
-    enable.classList.remove("press");
-    mark.classList.remove("selecting", "on");
-    chip.classList.remove("press");
+  // Hint, on repeat: drag over the words (blue), let go, clear, start again. No chips.
+  function stopHint() {
+    hintRun++;
     cursor.classList.remove("show");
+    if (active !== baseMark) baseMark.classList.remove("selecting");
   }
-
-  // The card pops out of the chip only once per page visit; after that it stays open.
-  let opened = false;
-
-  async function play() {
+  async function hint() {
+    const id = ++hintRun;
+    const move = (x, y, instant) => {
+      cursor.classList.toggle("instant", !!instant);
+      cursor.style.left = `${x}px`;
+      cursor.style.top = `${y}px`;
+    };
+    const step = async (ms) => {
+      await wait(ms);
+      if (id !== hintRun) throw id;
+    };
     try {
-      for (let firstRun = !opened; ; firstRun = false) {
-        if (firstRun) {
-          // First time: the cursor is already on the chip and clicks it right away.
-          const o = origin();
-          const c = chip.getBoundingClientRect();
-          moveTo(c.left - o.left + c.width / 2 + 17, c.top - o.top + c.height / 2 - 2, true);
-          await pause(40);
-          cursor.classList.add("show");
-          await pause(220);
-          await press(chip);
-          demo.classList.add("open");
-          opened = true;
-          await pause(700);
-        } else {
-          // Later loops: the card is already open; the cursor starts from the chip.
-          const o = origin();
-          const c = chip.getBoundingClientRect();
-          moveTo(c.left - o.left + c.width / 2 + 17, c.top - o.top + c.height / 2 - 2, true);
-          await pause(60);
-          cursor.classList.add("show");
-          await pause(500);
-        }
-
-        // 1. Click the extension icon in the toolbar; it becomes our logo.
-        pointAt(ext);
-        await pause(850);
-        await press(ext);
-        ext.classList.add("on");
-        await pause(550);
-
-        // 2. Click the logo to open the popup.
-        await press(ext);
-        popup.classList.add("show");
-        await pause(700);
-
-        // 3. Click "Enable highlighting on this site".
-        pointAt(enable);
-        await pause(850);
-        await press(enable);
-        popup.classList.add("done");
-        await pause(1300);
-        popup.classList.remove("show");
-        await pause(350);
-
-        // 4. Select the same words on the page and highlight them.
-        const rects = mark.getClientRects();
-        const w = origin();
+      for (;;) {
+        const o = wrap.getBoundingClientRect();
+        const rects = baseMark.getClientRects();
         const first = rects[0];
         const last = rects[rects.length - 1];
-        moveTo(first.left - w.left - 3, first.top - w.top + first.height - 6);
-        await pause(750);
-        mark.classList.add("selecting");
-        moveTo(last.right - w.left - 2, last.top - w.top + last.height - 6);
-        await pause(800);
-        mark.classList.remove("selecting");
-        mark.classList.add("on");
-        await pause(600);
-
-        // Rest, clear the card, and start over (the card stays open).
+        move(first.left - o.left - 3, first.top - o.top + first.height - 6, true);
+        await step(40);
+        cursor.classList.add("show");
+        await step(500);
+        baseMark.classList.add("selecting");
+        move(last.right - o.left - 2, last.top - o.top + last.height - 6);
+        await step(1300);
+        baseMark.classList.remove("selecting");
+        await step(350);
         cursor.classList.remove("show");
-        await pause(2400);
-        resetInside();
-        await pause(600);
+        await step(900);
       }
-    } catch (err) {
-      if (err !== STOP) throw err;
+    } catch (stopped) {
+      if (stopped !== id) throw stopped;
     }
   }
 
-  // Play only while the chip and card sit well inside the middle of the screen.
-  // Scrolling on to How it works (or back up to the hero) stops and resets it.
-  let playing = false;
-  new IntersectionObserver(([entry]) => {
-    const inFocus = entry.isIntersecting && entry.intersectionRatio >= 0.75;
-    if (inFocus && !playing) {
-      playing = true;
-      runId++;
-      resetInside();
-      play();
-    } else if (!inFocus && playing) {
-      // Pause: stop the run and clear the card, but keep it open.
-      playing = false;
-      runId++;
-      resetInside();
+  function turnOn() {
+    if (enabled) return;
+    enabled = true;
+    popup.classList.add("done");
+    setTimeout(() => {
+      popup.classList.remove("show");
+      demo.classList.add("enabled");
+      if (!reduceMotion) hint();
+    }, reduceMotion ? 300 : 900);
+  }
+
+  ext.addEventListener("click", (e) => {
+    e.stopPropagation();
+    popup.classList.contains("show") ? hidePopup() : showPopup();
+  });
+  chip.addEventListener("click", (e) => {
+    e.stopPropagation();
+    popup.classList.contains("show") ? hidePopup() : showPopup();
+  });
+  enable.addEventListener("click", (e) => {
+    e.stopPropagation();
+    turnOn();
+  });
+  popup.addEventListener("click", (e) => e.stopPropagation());
+
+  // Pick a color (or the slashed chip to clear it).
+  chips.addEventListener("mousedown", (e) => e.preventDefault());
+  chips.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const c = e.target.closest("i");
+    if (!c || !active) return;
+    const mark = active;
+    active = null;
+    chips.classList.remove("show");
+    mark.classList.remove("selecting");
+    if (c.classList.contains("none")) {
+      mark.classList.remove("on");
+      if (mark !== baseMark) unwrap(mark);
+    } else {
+      mark.style.setProperty("--c", `var(--${c.dataset.chip})`);
+      mark.classList.add("on");
     }
-  }, { threshold: [0, 0.75, 1], rootMargin: "-12% 0px -18% 0px" }).observe(wrap);
+  });
+
+  // As soon as the visitor starts selecting, the hint stops for good.
+  page.addEventListener("mousedown", () => { if (enabled) stopHint(); });
+
+  // The visitor's own selection (computers): wrap it and offer the chips.
+  page.addEventListener("mouseup", () => {
+    if (!enabled) return;
+    const sel = window.getSelection();
+    if (!sel || sel.isCollapsed || !sel.rangeCount) return;
+    const range = sel.getRangeAt(0);
+    if (!page.contains(range.commonAncestorContainer)) return;
+    stopHint();
+    hideChips();
+    // Selected inside an existing highlight: recolor that highlight instead of stacking a new one.
+    const start = range.startContainer.nodeType === 1 ? range.startContainer : range.startContainer.parentNode;
+    const inside = start.closest("mark");
+    if (inside && inside.contains(range.endContainer)) {
+      sel.removeAllRanges();
+      showChips(inside);
+      return;
+    }
+    // Across highlights: the selected part becomes one new highlight; old colors inside it are dropped.
+    const frag = range.extractContents();
+    frag.querySelectorAll("mark").forEach((m) => {
+      while (m.firstChild) m.parentNode.insertBefore(m.firstChild, m);
+      m.remove();
+    });
+    const mark = document.createElement("mark");
+    mark.appendChild(frag);
+    range.insertNode(mark);
+    // Pieces of old highlights left empty by the cut go away.
+    page.querySelectorAll("mark").forEach((m) => { if (!m.textContent) m.remove(); });
+    page.normalize();
+    sel.removeAllRanges();
+    showChips(mark);
+  });
+
+  // Tap or click a phrase that's highlighted (or the hinted one) to color it. This is how phones select.
+  page.addEventListener("click", (e) => {
+    if (!enabled) return;
+    const sel = window.getSelection();
+    if (sel && !sel.isCollapsed) return;
+    const mark = e.target.closest("mark");
+    if (!mark || mark === active) return;
+    e.stopPropagation();
+    stopHint();
+    hideChips();
+    showChips(mark);
+  });
+
+  // Clicking anywhere else closes the popup or the chips.
+  document.addEventListener("click", (e) => {
+    if (popup.classList.contains("show") && !enabled) hidePopup();
+    if (active && !chips.contains(e.target) && !page.contains(e.target)) hideChips();
+  });
 })();
 
 // Phone menu: the three section links drop down from a menu button.
